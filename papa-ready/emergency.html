@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#C25450">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="准爸爸助手">
+<title>紧急 · 准爸爸助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <div id="topbar"></div>
+  <main class="container">
+    <h1 style="margin: 12px 0; color: var(--warning-red);">🚨 紧急情况</h1>
+
+    <div class="emergency-hero">
+      <h2>立刻拨打</h2>
+      <div class="emergency-call-row">
+        <a class="btn-call" href="tel:120">📞 120 急救</a>
+        <a class="btn-call" id="btn-call-wife" href="tel:">📞 老婆</a>
+      </div>
+      <div class="emergency-call-row">
+        <a class="btn-call" id="btn-call-emerg" href="tel:" style="background:#7a3a37;">📞 紧急联系人</a>
+        <a class="btn-call" id="btn-call-hosp" href="tel:" style="background:var(--accent);">🏥 产检医院</a>
+      </div>
+      <div class="muted" id="emerg-info" style="font-size:13px; margin-top:8px;"></div>
+    </div>
+
+    <h3>常见紧急场景</h3>
+    <div id="scenarios"><div class="loading">加载中…</div></div>
+
+    <p class="disclaimer">
+      本应用仅供参考，不能替代专业医疗建议。<br>
+      出现紧急情况请立即拨打 120 或前往最近医院。
+    </p>
+  </main>
+  <nav id="tabbar"></nav>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(async function () {
+  const { Nav, Store, Util } = window.PPR;
+  Nav.renderTopBar(document.getElementById('topbar'));
+  Nav.renderTabBar(document.getElementById('tabbar'), 'emergency');
+
+  // 设置区电话
+  const user = Store.getUser() || {};
+  const wifePhone = user.wifePhone || '';
+  const emergPhone = (user.emergencyContact && user.emergencyContact.phone) || '';
+  const hospPhone = user.hospitalPhone || '';
+  const $w = document.getElementById('btn-call-wife');
+  const $e = document.getElementById('btn-call-emerg');
+  const $h = document.getElementById('btn-call-hosp');
+  if (wifePhone) $w.href = 'tel:' + wifePhone; else $w.style.opacity = 0.4;
+  if (emergPhone) $e.href = 'tel:' + emergPhone; else $e.style.opacity = 0.4;
+  if (hospPhone) $h.href = 'tel:' + hospPhone; else $h.style.opacity = 0.4;
+  document.getElementById('emerg-info').innerHTML =
+    !wifePhone && !emergPhone && !hospPhone
+      ? '没填联系人？<a href="settings.html">去设置</a>添加。'
+      : `${user.hospitalName ? '医院：' + Util.escapeHtml(user.hospitalName) + ' · ' : ''}${user.emergencyContact?.name ? '联系人：' + Util.escapeHtml(user.emergencyContact.name) : ''}`;
+
+  try {
+    const data = await Util.loadJSON('../content/emergency.json');
+    const $list = document.getElementById('scenarios');
+    const sc = data.scenarios || [];
+    if (!sc.length) {
+      $list.innerHTML = '<div class="empty-state muted">紧急场景数据待补充</div>';
+      return;
+    }
+    $list.innerHTML = sc.map(s => `
+      <div class="scenario-card severity-${Util.escapeHtml(s.severity || 'red')}" data-id="${Util.escapeHtml(s.id)}">
+        <div class="scenario-card-head">
+          <span style="font-size:20px;">${s.icon || '⚠️'}</span>
+          <span>${Util.escapeHtml(s.name)}</span>
+          <span class="spacer"></span>
+          <span class="muted">▾</span>
+        </div>
+        <div class="scenario-card-body">
+          ${s.symptoms ? '<div class="scenario-block"><span class="label">【症状】</span>' + Util.escapeHtml(s.symptoms) + '</div>' : ''}
+          ${s.immediateAction ? '<div class="scenario-block"><span class="label">【立刻怎么做】</span>' + Util.escapeHtml(s.immediateAction) + '</div>' : ''}
+          ${s.whenToHospital ? '<div class="scenario-block"><span class="label">【何时去医院】</span>' + Util.escapeHtml(s.whenToHospital) + '</div>' : ''}
+          ${s.doctorQuestions && s.doctorQuestions.length ? '<div class="scenario-block"><span class="label">【医生会问】</span><ul>' +
+              s.doctorQuestions.map(q => '<li>' + Util.escapeHtml(q) + '</li>').join('') + '</ul></div>' : ''}
+          ${s.relatedQA ? '<a href="qa.html#' + encodeURIComponent(s.relatedQA) + '" class="btn btn-ghost btn-block" style="margin-top:8px;">查看相关详情</a>' : ''}
+        </div>
+      </div>
+    `).join('');
+
+    $list.addEventListener('click', e => {
+      const head = e.target.closest('.scenario-card-head');
+      if (head) head.parentElement.classList.toggle('expanded');
+    });
+  } catch (err) {
+    document.getElementById('scenarios').innerHTML =
+      '<div class="empty-state muted">加载失败：' + Util.escapeHtml(err.message) + '</div>';
+  }
+})();
+</script>
+</body>
+</html>

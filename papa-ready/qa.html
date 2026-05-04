@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6B8E7B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="准爸爸助手">
+<meta name="format-detection" content="telephone=no">
+<title>详情 · 准爸爸助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <div id="topbar"></div>
+  <main class="container" id="qa-root">
+    <div class="loading">加载中…</div>
+  </main>
+  <nav id="tabbar"></nav>
+</div>
+
+<script src="assets/fuse.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script>
+(async function () {
+  const { Nav, Search, Store, Markdown, Util } = window.PPR;
+  Nav.renderTopBar(document.getElementById('topbar'));
+  Nav.renderTabBar(document.getElementById('tabbar'), 'browse');
+
+  await Search.init();
+  const items = Search.getAllItems();
+
+  function getCurrentId() {
+    return decodeURIComponent((location.hash || '').replace(/^#/, ''));
+  }
+
+  function render() {
+    const id = getCurrentId();
+    const root = document.getElementById('qa-root');
+    if (!id) {
+      root.innerHTML = `
+        <div class="empty-state">
+          <p>未指定问题 id。</p>
+          <a href="browse.html" class="btn btn-primary">浏览百科</a>
+        </div>`;
+      return;
+    }
+    const item = items.find(x => x.id === id);
+    if (!item) {
+      root.innerHTML = `
+        <div class="empty-state">
+          <p>没找到这条内容（id=${Util.escapeHtml(id)}）</p>
+          <a href="browse.html" class="btn btn-primary">浏览百科</a>
+        </div>`;
+      return;
+    }
+
+    Store.pushViewHistory(id);
+    document.title = item.question + ' · 准爸爸助手';
+
+    const idx = items.findIndex(x => x.id === id);
+    const prev = idx > 0 ? items[idx - 1] : null;
+    const next = idx < items.length - 1 ? items[idx + 1] : null;
+
+    const isFav = Store.isFavorite(id);
+
+    const warnings = (item.warnings || []).map(w => {
+      let cls = 'yellow', tag = '黄色：', text = w;
+      if (/^黄色[：:]/.test(w)) { text = w.replace(/^黄色[：:]\s*/, ''); }
+      else if (/^红色[：:]/.test(w)) { cls = 'red'; tag = '红色：'; text = w.replace(/^红色[：:]\s*/, ''); }
+      else { cls = 'yellow'; tag = ''; text = w; }
+      return `<div class="qa-warning ${cls}"><span class="tag">${tag}</span>${Util.escapeHtml(text)}</div>`;
+    }).join('');
+
+    const related = (item.related || []).map(rid => {
+      const r = items.find(x => x.id === rid);
+      if (!r) return '';
+      return `<a href="qa.html#${encodeURIComponent(r.id)}">→ ${Util.escapeHtml(r.question)}</a>`;
+    }).join('');
+
+    const sources = (item.sources || []).map(s => {
+      const parts = [s.name];
+      if (s.chapter) parts.push(s.chapter);
+      if (s.page) parts.push('p.' + s.page);
+      return parts.join(' · ');
+    }).join('；');
+
+    const stageMap = { early: '孕早期', mid: '孕中期', late: '孕晚期', newborn: '新生儿期' };
+    const stages = (item.stage || []).map(s => stageMap[s] || s).join(' / ');
+
+    root.innerHTML = `
+      <div class="flex" style="margin: 12px 0; align-items:center;">
+        <a href="javascript:history.length>1?history.back():(location.href='browse.html')" class="btn btn-ghost" style="min-width:44px; padding:10px;">‹ 返回</a>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" id="fav-btn" style="min-width:44px; padding:10px;">${isFav ? '⭐ 已收藏' : '☆ 收藏'}</button>
+      </div>
+
+      <h1 style="margin-bottom:4px;">${Util.escapeHtml(item.question)}</h1>
+      <div class="qa-meta">
+        ${stages ? '适用 ' + stages + ' · ' : ''}
+        ${item.weekRange ? item.weekRange[0] + '-' + item.weekRange[1] + ' 周 · ' : ''}
+        ${Util.escapeHtml(item.category || '')}
+      </div>
+
+      <div class="qa-tldr">
+        <span class="label">💡 一句话答案</span>
+        ${Util.escapeHtml(item.tldr || '')}
+      </div>
+
+      ${item.papaActions && item.papaActions.length ? `
+        <div class="qa-actions">
+          <div class="label">👨 老公能做什么</div>
+          <ul>${item.papaActions.map(a => '<li>' + Util.escapeHtml(a) + '</li>').join('')}</ul>
+        </div>
+      ` : ''}
+
+      ${warnings ? `
+        <div class="qa-warnings">
+          <div class="label" style="font-weight:600; color:var(--warning-red); margin: 8px 0;">⚠️ 什么情况要看医生</div>
+          ${warnings}
+        </div>` : ''}
+
+      ${item.details ? `
+        <div class="qa-details">
+          <div style="font-weight:600; color: var(--accent); margin-bottom: 8px;">📖 想了解更多</div>
+          ${Markdown.render(item.details)}
+        </div>` : ''}
+
+      ${related ? `
+        <div class="qa-related">
+          <div style="font-weight:600; margin: 12px 0 6px;">🔗 相关问题</div>
+          ${related}
+        </div>` : ''}
+
+      ${sources ? `<div class="qa-sources">📑 来源：${Util.escapeHtml(sources)}</div>` : ''}
+
+      <div class="btn-row" style="margin: 16px 0;">
+        ${prev ? '<a class="btn btn-ghost" href="qa.html#' + encodeURIComponent(prev.id) + '">⬅ 上一条</a>' : '<button class="btn btn-ghost" disabled>—</button>'}
+        ${next ? '<a class="btn btn-ghost" href="qa.html#' + encodeURIComponent(next.id) + '">下一条 ➡</a>' : '<button class="btn btn-ghost" disabled>—</button>'}
+      </div>
+
+      <p class="disclaimer">
+        本应用内容仅供参考，不能替代专业医疗建议。任何身体异常请以产检医生意见为准。
+      </p>
+    `;
+
+    document.getElementById('fav-btn').addEventListener('click', () => {
+      const nowFav = Store.toggleFavorite(id);
+      document.getElementById('fav-btn').textContent = nowFav ? '⭐ 已收藏' : '☆ 收藏';
+    });
+  }
+
+  render();
+  window.addEventListener('hashchange', () => {
+    render();
+    window.scrollTo(0, 0);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "name": "准爸爸助手",
+  "short_name": "papa-ready",
+  "description": "面向准爸爸的孕期与新生儿陪伴工具。问答优先：一句话答案 + 老公能做什么 + 何时就医。",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#F5F1EB",
+  "theme_color": "#6B8E7B",
+  "orientation": "portrait",
+  "lang": "zh-CN",
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.svg",
+      "sizes": "192x192",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.svg",
+      "sizes": "512x512",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["health", "lifestyle", "parenting"]
+}

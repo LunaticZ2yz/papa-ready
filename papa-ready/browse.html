@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6B8E7B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="准爸爸助手">
+<meta name="format-detection" content="telephone=no">
+<title>百科 · 准爸爸助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <div id="topbar"></div>
+  <main class="container">
+    <h1 style="margin: 12px 0;">📚 百科</h1>
+
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-tab="category">按主题</div>
+      <div class="tab" data-tab="week">按孕周</div>
+    </div>
+
+    <div id="content"><div class="loading">加载中…</div></div>
+
+  </main>
+  <nav id="tabbar"></nav>
+</div>
+
+<script src="assets/fuse.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script>
+(async function () {
+  const { Nav, Search, Util, Store } = window.PPR;
+  Nav.renderTopBar(document.getElementById('topbar'));
+  Nav.renderTabBar(document.getElementById('tabbar'), 'browse');
+
+  await Search.init();
+  const items = Search.getAllItems();
+
+  const $tabs = document.getElementById('tabs');
+  const $content = document.getElementById('content');
+
+  function renderByCategory() {
+    const cats = ['A-身体变化', 'B-常见不适', 'C-孕期管理', 'D-检查与异常', 'E-分娩与新生儿'];
+    let html = '';
+    cats.forEach(c => {
+      const list = items.filter(it => it.category === c);
+      if (!list.length) return;
+      // 按 subcategory 分组
+      const groups = {};
+      list.forEach(it => {
+        const k = it.subcategory || '其他';
+        (groups[k] = groups[k] || []).push(it);
+      });
+      html += `<details class="card-flat" open>
+        <summary style="font-weight:600; cursor:pointer; padding: 4px 0;">${c}（${list.length}）</summary>
+        <div style="margin-top:8px;">`;
+      Object.entries(groups).forEach(([k, arr]) => {
+        html += `<div class="muted" style="font-size:13px; margin-top:8px;">${Util.escapeHtml(k)}</div>`;
+        arr.forEach(it => {
+          html += `<a class="search-result" href="qa.html#${encodeURIComponent(it.id)}" style="margin: 6px 0;">
+            <div class="question">${Util.escapeHtml(it.question)}</div>
+            <div class="tldr-preview">${Util.escapeHtml(Util.truncate(it.tldr || '', 60))}</div>
+          </a>`;
+        });
+      });
+      html += '</div></details>';
+    });
+    $content.innerHTML = html || '<div class="empty-state">暂无内容</div>';
+  }
+
+  function renderByWeek() {
+    // 把 1-40 周分段
+    const ranges = [
+      { name: '孕早期 1-13 周', from: 1, to: 13 },
+      { name: '孕中期 14-27 周', from: 14, to: 27 },
+      { name: '孕晚期 28-40 周', from: 28, to: 42 },
+      { name: '新生儿期 0-12 周', from: 0, to: 12, isNewborn: true }
+    ];
+    let html = '';
+    ranges.forEach(r => {
+      let list;
+      if (r.isNewborn) {
+        list = items.filter(it => (it.stage || []).indexOf('newborn') >= 0);
+      } else {
+        list = items.filter(it => {
+          if (!it.weekRange) return false;
+          if ((it.stage || []).indexOf('newborn') >= 0) return false;
+          const [a, b] = it.weekRange;
+          return !(b < r.from || a > r.to);
+        });
+      }
+      html += `<details class="card-flat" open>
+        <summary style="font-weight:600; cursor:pointer;">${r.name}（${list.length}）</summary>
+        <div style="margin-top:8px;">`;
+      list.forEach(it => {
+        html += `<a class="search-result" href="qa.html#${encodeURIComponent(it.id)}" style="margin: 6px 0;">
+          <div class="question">${Util.escapeHtml(it.question)}</div>
+          <div class="meta">${(it.weekRange||[]).join('-')} 周 · ${Util.escapeHtml(it.category || '')}</div>
+        </a>`;
+      });
+      if (!list.length) html += '<div class="muted">暂无</div>';
+      html += '</div></details>';
+    });
+    $content.innerHTML = html;
+  }
+
+  function activate(tab) {
+    Util.qsa('.tab', $tabs).forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+    if (tab === 'category') renderByCategory();
+    else renderByWeek();
+  }
+
+  $tabs.addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (t) activate(t.dataset.tab);
+  });
+
+  activate('category');
+})();
+</script>
+</body>
+</html>

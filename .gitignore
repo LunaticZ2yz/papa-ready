@@ -1,0 +1,13 @@
+.DS_Store
+
+# Local-only source material and extraction outputs.
+research/
+scripts/
+
+# Keep raw books and generated full-text extracts out of GitHub.
+*.pdf
+
+# Common dependency/build folders, kept here for future safety.
+node_modules/
+dist/
+build/

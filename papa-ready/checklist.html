@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6B8E7B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="准爸爸助手">
+<meta name="format-detection" content="telephone=no">
+<title>清单 · 准爸爸助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <div id="topbar"></div>
+  <main class="container">
+    <h1 style="margin: 12px 0;">📋 清单</h1>
+
+    <div class="tabs" id="tabs">
+      <div class="tab active" data-type="Mom">待产·妈妈</div>
+      <div class="tab" data-type="Baby">待产·宝宝</div>
+      <div class="tab" data-type="Newborn">新生儿采购</div>
+    </div>
+
+    <div class="card-flat">
+      <div class="flex">
+        <div id="progress-text" style="font-weight:600;">已勾 0 / 0</div>
+        <div class="spacer"></div>
+        <button class="btn btn-ghost" id="btn-export">📤 导出</button>
+      </div>
+      <div class="progress"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+    </div>
+
+    <div id="content"><div class="loading">加载中…</div></div>
+  </main>
+  <nav id="tabbar"></nav>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(async function () {
+  const { Nav, Store, Util } = window.PPR;
+  Nav.renderTopBar(document.getElementById('topbar'));
+  Nav.renderTabBar(document.getElementById('tabbar'), 'checklist');
+
+  // type → file 映射
+  const FILES = {
+    Mom: '../content/checklist-mom.json',
+    Baby: '../content/checklist-baby.json',
+    Newborn: '../content/checklist-newborn.json'
+  };
+  // localStorage key 后缀
+  const STORE_KEYS = {
+    Mom: 'hospitalMom',
+    Baby: 'hospitalBaby',
+    Newborn: 'newborn'
+  };
+
+  let currentType = 'Mom';
+  let currentData = null;
+
+  function loadChecked(type) {
+    return Store.get('ppr.checklist.' + STORE_KEYS[type], {});
+  }
+  function saveChecked(type, obj) {
+    return Store.set('ppr.checklist.' + STORE_KEYS[type], obj);
+  }
+
+  function flatItems(data) {
+    const arr = [];
+    (data.groups || []).forEach(g => (g.items || []).forEach(it => arr.push(it)));
+    return arr;
+  }
+
+  function updateProgress() {
+    const all = flatItems(currentData);
+    const checked = loadChecked(currentType);
+    const done = all.filter(it => checked[it.id]).length;
+    document.getElementById('progress-text').textContent = `已勾 ${done} / ${all.length}`;
+    const pct = all.length ? Math.round(done * 100 / all.length) : 0;
+    document.getElementById('progress-fill').style.width = pct + '%';
+  }
+
+  function render() {
+    const $c = document.getElementById('content');
+    if (!currentData) { $c.innerHTML = '<div class="empty-state">暂无数据</div>'; return; }
+    const checked = loadChecked(currentType);
+    let html = '';
+    (currentData.groups || []).forEach(g => {
+      html += `<div class="checklist-group">
+        <div class="checklist-group-title"><span>${g.icon || '📦'}</span><span>${Util.escapeHtml(g.name)}</span></div>`;
+      (g.items || []).forEach(it => {
+        const isChecked = !!checked[it.id];
+        html += `
+          <div class="checklist-item ${isChecked ? 'checked' : ''}" data-id="${Util.escapeHtml(it.id)}">
+            <div class="checklist-item-head">
+              <span class="checkbox" data-toggle="check"></span>
+              <div style="flex:1;" data-toggle="expand">
+                <span class="name">${Util.escapeHtml(it.name)}</span>
+                ${it.essential ? '<span class="essential">· 必备</span>' : '<span class="muted" style="font-size:13px;"> · 可选</span>'}
+                ${it.qty ? '<div class="qty">数量：' + Util.escapeHtml(String(it.qty)) + '</div>' : ''}
+              </div>
+              <span class="muted" style="font-size:13px;">▾</span>
+            </div>
+            <div class="checklist-item-body">
+              ${it.tip ? '<div class="tip">💡 ' + Util.escapeHtml(it.tip) + '</div>' : ''}
+              ${it.avoid ? '<div class="avoid">⚠️ 避坑：' + Util.escapeHtml(it.avoid) + '</div>' : ''}
+            </div>
+          </div>
+        `;
+      });
+      html += '</div>';
+    });
+    $c.innerHTML = html;
+
+    // 事件委托
+    $c.addEventListener('click', onItemClick);
+    updateProgress();
+  }
+
+  function onItemClick(e) {
+    const item = e.target.closest('.checklist-item');
+    if (!item) return;
+    const id = item.dataset.id;
+    if (e.target.closest('[data-toggle="check"]')) {
+      const checked = loadChecked(currentType);
+      checked[id] = !checked[id];
+      if (!checked[id]) delete checked[id];
+      saveChecked(currentType, checked);
+      item.classList.toggle('checked', !!checked[id]);
+      updateProgress();
+    } else if (e.target.closest('[data-toggle="expand"]')) {
+      item.classList.toggle('expanded');
+    }
+  }
+
+  async function loadType(type) {
+    currentType = type;
+    Util.qsa('.tab', document.getElementById('tabs')).forEach(t => {
+      t.classList.toggle('active', t.dataset.type === type);
+    });
+    document.getElementById('content').innerHTML = '<div class="loading">加载中…</div>';
+    try {
+      currentData = await Util.loadJSON(FILES[type]);
+      render();
+    } catch (e) {
+      document.getElementById('content').innerHTML =
+        `<div class="empty-state">数据加载失败：${Util.escapeHtml(e.message)}<br><span class="muted">该清单可能尚未生成</span></div>`;
+      currentData = null;
+      updateProgress();
+    }
+  }
+
+  document.getElementById('tabs').addEventListener('click', e => {
+    const t = e.target.closest('.tab');
+    if (t) loadType(t.dataset.type);
+  });
+
+  document.getElementById('btn-export').addEventListener('click', () => {
+    if (!currentData) return;
+    const checked = loadChecked(currentType);
+    let txt = `${currentData.title || ''}\n生成时间：${new Date().toLocaleString()}\n\n`;
+    (currentData.groups || []).forEach(g => {
+      txt += `## ${g.name}\n`;
+      (g.items || []).forEach(it => {
+        const c = checked[it.id] ? '[x]' : '[ ]';
+        txt += `${c} ${it.name}${it.qty ? ' · ' + it.qty : ''}${it.essential ? ' · 必备' : ''}\n`;
+      });
+      txt += '\n';
+    });
+    Util.download(`${currentData.type || 'checklist'}.txt`, txt, 'text/plain;charset=utf-8');
+  });
+
+  loadType('Mom');
+})();
+</script>
+</body>
+</html>

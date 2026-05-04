@@ -1,0 +1,323 @@
+{
+  "version": "0.1-sample",
+  "type": "hospital-baby",
+  "title": "待产包·宝宝",
+  "generatedAt": "2026-04-30",
+  "note": "样本清单 35 项，覆盖入院到出院 3-5 天的基本需求。注意：医院多数会提供新生儿衣物 / 奶粉 / 尿不湿前 1-2 天用量，但出院前必须自备。建议孕 32 周起备齐。",
+  "groups": [
+    {
+      "name": "证件 / 文件",
+      "icon": "📄",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "birth-cert-form",
+          "name": "出生医学证明所需材料",
+          "essential": true,
+          "qty": "1 套",
+          "tip": "夫妻身份证原件 + 结婚证 + 户口本（部分医院出院前办理）",
+          "avoid": ""
+        },
+        {
+          "id": "vaccination-book",
+          "name": "新生儿预防接种证（出院后到社区领）",
+          "essential": false,
+          "qty": 1,
+          "tip": "提前查清楚住所所在社区卫生服务中心地址",
+          "avoid": ""
+        }
+      ]
+    },
+    {
+      "name": "衣物",
+      "icon": "👶",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "newborn-onesie",
+          "name": "纯棉连体衣 / 和尚服",
+          "essential": true,
+          "qty": "52 码 4-6 件",
+          "tip": "前开扣比套头方便；季节性增减厚薄",
+          "avoid": "套头款、连帽款"
+        },
+        {
+          "id": "newborn-hat",
+          "name": "新生儿小帽子",
+          "essential": true,
+          "qty": "1-2 顶",
+          "tip": "新生儿头部散热快，出院日必戴",
+          "avoid": "毛线绒线（易掉毛）"
+        },
+        {
+          "id": "newborn-socks",
+          "name": "新生儿袜子",
+          "essential": true,
+          "qty": "3-5 双",
+          "tip": "全棉纯色，不勒脚踝",
+          "avoid": "线头多的"
+        },
+        {
+          "id": "newborn-mittens",
+          "name": "护手套（可选）",
+          "essential": false,
+          "qty": "1-2 副",
+          "tip": "防抓脸；多数 AAP 建议不戴（影响触觉发育），剪短指甲更优",
+          "avoid": "线头多容易缠手指"
+        },
+        {
+          "id": "swaddle",
+          "name": "包巾 / 襁褓",
+          "essential": true,
+          "qty": "2-3 条",
+          "tip": "纯棉纱布或竹纤维，1m × 1m；冬季加棉款",
+          "avoid": "化纤"
+        },
+        {
+          "id": "small-blanket",
+          "name": "小毯子 / 抱被",
+          "essential": true,
+          "qty": "1-2 条",
+          "tip": "出院日抱出医院；季节性厚薄",
+          "avoid": ""
+        },
+        {
+          "id": "burp-cloth",
+          "name": "口水巾 / 防吐奶巾",
+          "essential": true,
+          "qty": "10 条",
+          "tip": "纯棉双层，垫在喂奶肩上",
+          "avoid": ""
+        }
+      ]
+    },
+    {
+      "name": "喂养",
+      "icon": "🍼",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "bottle-newborn",
+          "name": "新生儿奶瓶 2-3 个",
+          "essential": true,
+          "qty": "120-150ml × 2-3 个",
+          "tip": "宽口玻璃 / PPSU；S 号奶嘴；先备少量，看宝宝喜好再添",
+          "avoid": "PC 材质（双酚 A）"
+        },
+        {
+          "id": "nipple-extra",
+          "name": "备用奶嘴 S 号",
+          "essential": false,
+          "qty": "2 个",
+          "tip": "1-2 月一换",
+          "avoid": ""
+        },
+        {
+          "id": "bottle-brush",
+          "name": "奶瓶刷 + 奶嘴刷",
+          "essential": true,
+          "qty": "各 1",
+          "tip": "硅胶刷头不伤瓶",
+          "avoid": "钢丝球"
+        },
+        {
+          "id": "bottle-sterilizer",
+          "name": "消毒锅 / 蒸汽消毒袋",
+          "essential": false,
+          "qty": 1,
+          "tip": "电蒸消毒锅最方便；煮沸法也行",
+          "avoid": "微波炉消毒（可能炸瓶）"
+        },
+        {
+          "id": "formula-trial-baby",
+          "name": "新生儿配方奶（小罐 / 试用装）",
+          "essential": true,
+          "qty": "1-2 罐",
+          "tip": "母乳不下来时应急；选千克级品牌一段；提前问产科推荐",
+          "avoid": "羊奶粉、特殊配方奶（无医嘱）"
+        },
+        {
+          "id": "warm-milk-machine",
+          "name": "暖奶器（可选）",
+          "essential": false,
+          "qty": 1,
+          "tip": "夜里冲奶方便；隔水加热也行",
+          "avoid": "微波炉热奶"
+        },
+        {
+          "id": "pacifier-newborn",
+          "name": "安抚奶嘴（可选）",
+          "essential": false,
+          "qty": "1-2 个",
+          "tip": "0-3 月款；母乳建立后再用（一般出生 3-4 周后）",
+          "avoid": "硬质塑料"
+        }
+      ]
+    },
+    {
+      "name": "尿布与纸品",
+      "icon": "🚼",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "diaper-nb",
+          "name": "NB 码纸尿裤",
+          "essential": true,
+          "qty": "1 小包试用 + 1 大包",
+          "tip": "新生儿可能 1 周就涨到 S 码，NB 别囤太多；选好牌子（花王、帮宝适、好奇）",
+          "avoid": "三无品牌"
+        },
+        {
+          "id": "diaper-s",
+          "name": "S 码纸尿裤",
+          "essential": true,
+          "qty": "1 大包",
+          "tip": "出院后第 1 周用",
+          "avoid": ""
+        },
+        {
+          "id": "wet-wipes-baby",
+          "name": "婴儿专用湿巾",
+          "essential": true,
+          "qty": "5 包",
+          "tip": "无酒精无香精；EDI 纯水款最温和",
+          "avoid": "成人湿巾、含酒精"
+        },
+        {
+          "id": "diaper-changing-pad",
+          "name": "一次性隔尿垫",
+          "essential": true,
+          "qty": "20 片",
+          "tip": "换尿布、医院床上铺",
+          "avoid": ""
+        },
+        {
+          "id": "cotton-pad",
+          "name": "干棉柔巾",
+          "essential": true,
+          "qty": "1-2 包",
+          "tip": "代替毛巾擦小脸 / 擦屁股冲水后用",
+          "avoid": "纸巾（易碎）"
+        }
+      ]
+    },
+    {
+      "name": "洗护",
+      "icon": "🛁",
+      "priority": "important",
+      "items": [
+        {
+          "id": "baby-bathtub",
+          "name": "婴儿浴盆 + 浴床",
+          "essential": false,
+          "qty": "各 1",
+          "tip": "出院后用，医院不用带；购充气款方便收纳",
+          "avoid": ""
+        },
+        {
+          "id": "baby-wash",
+          "name": "婴儿洗发沐浴二合一",
+          "essential": true,
+          "qty": 1,
+          "tip": "无泪配方；艾维诺、贝亲、全棉时代",
+          "avoid": "成人洗护"
+        },
+        {
+          "id": "baby-towel",
+          "name": "婴儿浴巾 / 包巾式浴巾",
+          "essential": true,
+          "qty": "2 条",
+          "tip": "纯棉纱布或竹纤维，柔软",
+          "avoid": "粗纤维"
+        },
+        {
+          "id": "baby-skin-cream",
+          "name": "婴儿润肤霜 / 面霜",
+          "essential": true,
+          "qty": 1,
+          "tip": "新生儿皮肤干燥脱皮正常；艾维诺、丝塔芙",
+          "avoid": "含香料、酒精的"
+        },
+        {
+          "id": "diaper-cream",
+          "name": "护臀膏",
+          "essential": true,
+          "qty": 1,
+          "tip": "贝舒乐、Bepanthen、贝亲红色款；预防红屁股",
+          "avoid": "含激素的"
+        },
+        {
+          "id": "umbilical-care",
+          "name": "脐带护理用品",
+          "essential": true,
+          "qty": "75% 酒精 + 棉签 1 包",
+          "tip": "脐带未脱落前每天清洁 1-2 次（一般 1-2 周自然脱落）",
+          "avoid": "碘伏直接抹（部分医院仅推荐酒精）"
+        },
+        {
+          "id": "baby-nail-scissors",
+          "name": "婴儿指甲剪 / 磨甲器",
+          "essential": false,
+          "qty": 1,
+          "tip": "新生儿指甲长得快，2 周就要剪",
+          "avoid": "成人指甲剪"
+        },
+        {
+          "id": "baby-thermometer",
+          "name": "婴儿额温枪 / 耳温枪",
+          "essential": true,
+          "qty": 1,
+          "tip": "监测发热；耳温枪 6 月后准；额温枪 0 月起可用",
+          "avoid": "水银"
+        },
+        {
+          "id": "snot-aspirator",
+          "name": "吸鼻器（球形或电动）",
+          "essential": false,
+          "qty": 1,
+          "tip": "新生儿鼻塞时清理鼻腔",
+          "avoid": "嘴吸式（卫生隐患）"
+        }
+      ]
+    },
+    {
+      "name": "出院装备",
+      "icon": "🚗",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "carseat-newborn",
+          "name": "婴儿安全座椅 / 提篮",
+          "essential": true,
+          "qty": 1,
+          "tip": "出院日必备，提前装到车上熟悉安装；提篮款 0-15 个月好用",
+          "avoid": "怀抱出院（违法且不安全）"
+        },
+        {
+          "id": "discharge-blanket",
+          "name": "出院抱被",
+          "essential": true,
+          "qty": 1,
+          "tip": "季节性厚薄，盖住宝宝头部减少温差",
+          "avoid": ""
+        },
+        {
+          "id": "discharge-outfit",
+          "name": "出院全套衣物",
+          "essential": true,
+          "qty": "1 套",
+          "tip": "连体衣 + 帽子 + 袜子，外加抱被",
+          "avoid": ""
+        },
+        {
+          "id": "stroller-or-baby-carrier",
+          "name": "婴儿背带 / 婴儿车（出院后用）",
+          "essential": false,
+          "qty": 1,
+          "tip": "婴儿车要能平躺，新生儿不能坐立；背带选 3 月起可用款或新生儿插件",
+          "avoid": ""
+        }
+      ]
+    }
+  ]
+}

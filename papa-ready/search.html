@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6B8E7B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="准爸爸助手">
+<meta name="format-detection" content="telephone=no">
+<title>搜索 · 准爸爸助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <div id="topbar"></div>
+  <main class="container">
+    <div class="flex" style="margin: 12px 0;">
+      <a href="index.html" class="btn btn-ghost" style="min-width:44px; padding:10px;">‹</a>
+      <form id="search-form" class="searchbox" style="flex:1;">
+        <span class="ico">🔍</span>
+        <input type="search" id="search-input" placeholder="搜索…" autofocus>
+      </form>
+    </div>
+
+    <div id="results" class="section">
+      <div class="loading">加载中…</div>
+    </div>
+  </main>
+  <nav id="tabbar"></nav>
+</div>
+
+<script src="assets/fuse.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script>
+(async function () {
+  const { Nav, Search, Util } = window.PPR;
+  Nav.renderTopBar(document.getElementById('topbar'));
+  Nav.renderTabBar(document.getElementById('tabbar'), 'index');
+
+  await Search.init();
+
+  const $input = document.getElementById('search-input');
+  const $form = document.getElementById('search-form');
+  const $results = document.getElementById('results');
+
+  const initial = Util.getQueryParam('q') || '';
+  $input.value = initial;
+
+  function render(results, q) {
+    if (!q) {
+      $results.innerHTML = '<div class="empty-state">输入关键词开始搜索</div>';
+      return;
+    }
+    if (!results.length) {
+      const hf = Search.getHighFrequency().slice(0, 4);
+      $results.innerHTML = `
+        <div class="empty-state">
+          <p>没找到「${Util.escapeHtml(q)}」相关内容</p>
+          <p class="muted">试试这些近义问题：</p>
+          <div class="chip-grid" style="margin-top:12px;">
+            ${hf.map(h => `<a class="chip" href="qa.html#${encodeURIComponent(h.id)}">${Util.escapeHtml(h.question)}</a>`).join('')}
+          </div>
+          <div class="btn-row" style="margin-top:24px;">
+            <a class="btn btn-ghost" href="browse.html">按主题</a>
+            <a class="btn btn-ghost" href="emergency.html">紧急情况</a>
+          </div>
+        </div>
+      `;
+      return;
+    }
+    $results.innerHTML = results.map(r => {
+      const it = r.item;
+      const sevBadge = it.severity === 'emergency' ? '<span class="essential">⚠ 紧急</span>'
+                    : it.severity === 'important' ? '<span class="muted">· 重要</span>' : '';
+      return `
+        <a class="search-result" href="qa.html#${encodeURIComponent(it.id)}">
+          <div class="question">${Util.escapeHtml(it.question)} ${sevBadge}</div>
+          <div class="tldr-preview">${Util.escapeHtml(Util.truncate(it.tldr || '', 80))}</div>
+          <div class="meta">${Util.escapeHtml(it.category || '')} · 适用 ${(it.weekRange||[]).join('-')} 周</div>
+        </a>
+      `;
+    }).join('');
+  }
+
+  function doSearch(q) {
+    if (!q || !q.trim()) { render([], ''); return; }
+    const results = Search.query(q.trim(), 10);
+    render(results, q.trim());
+    Search.recordHistory(q);
+  }
+
+  // 初次执行
+  if (initial) doSearch(initial);
+  else render([], '');
+
+  // 防抖输入
+  const onInput = Util.debounce(() => {
+    const q = $input.value;
+    doSearch(q);
+    // URL 同步（不触发刷新）
+    const url = new URL(location.href);
+    if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+    history.replaceState(null, '', url.toString());
+  }, 200);
+
+  $input.addEventListener('input', onInput);
+  $form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    doSearch($input.value);
+  });
+})();
+</script>
+</body>
+</html>

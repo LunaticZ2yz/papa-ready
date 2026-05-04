@@ -1,0 +1,103 @@
+{
+  "version": "0.1-sample",
+  "type": "newborn",
+  "title": "新生儿采购清单",
+  "generatedAt": "2026-05-04",
+  "note": "出院后 0-3 月日常用品。建议孕 32 周开始陆续购齐。带 essential 标记的为强烈建议必备。品牌仅参考，无带货倾向。",
+  "groups": [
+    {
+      "name": "喂养用品",
+      "icon": "🍼",
+      "priority": "essential",
+      "items": [
+        { "id": "bottle-large", "name": "大号奶瓶（240ml）", "essential": true, "qty": "2-3 个", "tip": "宽口比窄口好洗。玻璃瓶适合家用，PPSU 更轻便外出用。", "avoid": "塑料瓶不要带 BPA。" },
+        { "id": "bottle-small", "name": "小号奶瓶（120ml）", "essential": false, "qty": "1-2 个", "tip": "新生儿前两周吃得少，小瓶刚好。", "avoid": "" },
+        { "id": "nipple", "name": "替换奶嘴", "essential": true, "qty": "新生儿型号 4-6 个", "tip": "奶嘴每 2-3 月或变形即换。", "avoid": "硅胶发黄发硬立即换。" },
+        { "id": "bottle-brush", "name": "奶瓶刷", "essential": true, "qty": "1-2 把", "tip": "海绵头 + 奶嘴小刷一体最方便。", "avoid": "尼龙刷易划塑料瓶。" },
+        { "id": "bottle-sterilizer", "name": "奶瓶消毒锅", "essential": true, "qty": 1, "tip": "蒸汽消毒 + 烘干一体最实用。", "avoid": "微波炉消毒袋只能临时用。" },
+        { "id": "formula-stage1", "name": "1 段配方奶（备用）", "essential": false, "qty": "1 罐 (800g)", "tip": "纯母乳家庭也建议备一罐应急。", "avoid": "开封后 1 月内用完。" },
+        { "id": "breast-pump", "name": "电动吸奶器", "essential": true, "qty": 1, "tip": "双边电动效率高，留母乳出门用。可选大牌如美德乐/贝瑞克。", "avoid": "手动吸奶器吸力小不推荐长期用。" },
+        { "id": "milk-storage-bag", "name": "母乳保鲜袋", "essential": true, "qty": "1 盒 50 片", "tip": "标注挤奶时间，冷冻可存 6 月。", "avoid": "" },
+        { "id": "burp-cloth", "name": "拍嗝巾 / 哺乳巾", "essential": true, "qty": "10-15 块", "tip": "纯棉吸水好；多备几块换洗。", "avoid": "" },
+        { "id": "nipple-cream", "name": "羊脂膏（乳头护理）", "essential": true, "qty": "1 支", "tip": "纯羊脂宝宝吞下也安全，不需擦掉。", "avoid": "含羊毛醇过敏者注意。" },
+        { "id": "nursing-pad", "name": "防溢乳垫", "essential": false, "qty": "1 盒 60 片", "tip": "前 3 周溢奶多时用。", "avoid": "" },
+        { "id": "pacifier", "name": "安抚奶嘴", "essential": false, "qty": "1-2 个", "tip": "出生 2-4 周后再用避免乳头混淆。", "avoid": "睡觉别用绳子绑在脖子上。" }
+      ]
+    },
+    {
+      "name": "尿布与如厕",
+      "icon": "🩲",
+      "priority": "essential",
+      "items": [
+        { "id": "diaper-nb", "name": "NB 号纸尿裤", "essential": true, "qty": "1-2 包试用", "tip": "新生儿一天换 8-12 片。NB 用 3-5 天后多升 S。", "avoid": "一次性买太多 NB 容易过号。" },
+        { "id": "diaper-s", "name": "S 号纸尿裤", "essential": true, "qty": "1-2 大包备用", "tip": "新生儿出院 1 周内多数升 S。", "avoid": "" },
+        { "id": "wipes", "name": "湿纸巾", "essential": true, "qty": "1 整箱（80 抽 × 12）", "tip": "无香无酒精无防腐剂；新生儿用专用款。", "avoid": "卸妆湿巾不能用于宝宝。" },
+        { "id": "diaper-cream", "name": "护臀膏", "essential": true, "qty": "1 支", "tip": "含氧化锌成分预防红屁屁。", "avoid": "含香精的不要用。" },
+        { "id": "changing-pad", "name": "隔尿垫", "essential": true, "qty": "3-5 块", "tip": "纯棉防水款，便于换尿布时垫底。", "avoid": "" },
+        { "id": "diaper-bag", "name": "妈咪包", "essential": false, "qty": 1, "tip": "外出时分隔多比花哨重要。", "avoid": "" }
+      ]
+    },
+    {
+      "name": "衣物与寝具",
+      "icon": "👶",
+      "priority": "essential",
+      "items": [
+        { "id": "onesie-nb", "name": "新生儿连体衣（52-59 码）", "essential": true, "qty": "4-6 件", "tip": "纯棉、前开扣比套头方便；选连脚款。", "avoid": "连帽款新生儿不需要。" },
+        { "id": "onesie-66", "name": "连体衣（66 码）", "essential": true, "qty": "4-6 件", "tip": "宝宝长得快，66 码用得最久。", "avoid": "" },
+        { "id": "harem-pants", "name": "婴儿裤（66-73 码）", "essential": false, "qty": "2-3 条", "tip": "和尚服 + 裤子搭配方便换尿布。", "avoid": "" },
+        { "id": "socks", "name": "婴儿袜", "essential": true, "qty": "5-6 双", "tip": "纯棉、宽口不勒脚。", "avoid": "" },
+        { "id": "hat", "name": "新生儿帽", "essential": true, "qty": "2 顶", "tip": "出院和外出时戴，保暖头部。", "avoid": "" },
+        { "id": "swaddle", "name": "包巾 / 襁褓", "essential": true, "qty": "3-4 条", "tip": "纯棉透气；魔术贴款比传统包巾好用。", "avoid": "包太紧影响髋关节发育。" },
+        { "id": "sleeping-bag", "name": "睡袋（季节款）", "essential": true, "qty": "1-2 件", "tip": "替代被子防止盖头窒息；TOG 值按季节选。", "avoid": "新生儿不要用棉被。" },
+        { "id": "crib", "name": "婴儿床", "essential": true, "qty": 1, "tip": "和大床并床（侧栏可放下）最实用；床垫硬度合适。", "avoid": "床里不要放枕头/毛绒玩具/棉被。" },
+        { "id": "crib-mattress", "name": "婴儿床垫 + 床笠", "essential": true, "qty": "1 + 2", "tip": "硬度与床框严密贴合，无空隙。", "avoid": "二手床垫不推荐。" },
+        { "id": "blanket", "name": "宝宝小被毯", "essential": false, "qty": "1-2 条", "tip": "外出抱毯用；睡觉用睡袋。", "avoid": "" }
+      ]
+    },
+    {
+      "name": "洗护与卫生",
+      "icon": "🛁",
+      "priority": "essential",
+      "items": [
+        { "id": "bathtub", "name": "婴儿浴盆", "essential": true, "qty": 1, "tip": "带支架款省力；浴网或浴床新生儿专用。", "avoid": "" },
+        { "id": "bath-thermometer", "name": "水温计", "essential": true, "qty": 1, "tip": "洗澡水温 38-40℃ 最佳。", "avoid": "" },
+        { "id": "baby-shampoo", "name": "婴儿洗发沐浴二合一", "essential": true, "qty": "1 瓶", "tip": "无泪配方、无香精；用大牌如强生/Aveeno。", "avoid": "成人沐浴露不能用。" },
+        { "id": "baby-lotion", "name": "婴儿润肤乳", "essential": true, "qty": "1 瓶", "tip": "洗澡后立即抹防止干燥湿疹。", "avoid": "" },
+        { "id": "baby-massage-oil", "name": "婴儿抚触油", "essential": false, "qty": "1 瓶", "tip": "睡前抚触能促进亲子关系。", "avoid": "" },
+        { "id": "baby-towel", "name": "婴儿浴巾（连帽款）", "essential": true, "qty": "2 条", "tip": "纯棉、连帽包住头不着凉。", "avoid": "" },
+        { "id": "wash-cloth", "name": "纱布手帕", "essential": true, "qty": "10-15 块", "tip": "纯棉纱布；洗脸、擦口水、垫枕巾都用。", "avoid": "" },
+        { "id": "nail-clipper", "name": "婴儿指甲剪 + 锉", "essential": true, "qty": "1 套", "tip": "圆头剪 + 砂轮锉。趁宝宝睡觉剪。", "avoid": "成人指甲剪不能用。" },
+        { "id": "thermometer", "name": "婴儿体温计（耳温枪/额温枪）", "essential": true, "qty": "1-2 支", "tip": "耳温枪精准；额温枪快速筛查。", "avoid": "水银温度计不安全。" },
+        { "id": "cotton-swab", "name": "婴儿专用棉签", "essential": true, "qty": "1 包", "tip": "脐带护理、清耳廓外用。", "avoid": "不要伸进鼻孔耳道深处。" },
+        { "id": "saline-spray", "name": "生理盐水鼻喷", "essential": false, "qty": "1 瓶", "tip": "鼻塞时辅助清理。", "avoid": "" },
+        { "id": "nasal-aspirator", "name": "婴儿吸鼻器", "essential": false, "qty": 1, "tip": "感冒鼻塞时用电动款效果好。", "avoid": "" },
+        { "id": "umbilical-care", "name": "脐带消毒（碘伏 + 棉签）", "essential": true, "qty": "1 瓶 + 1 包", "tip": "脐带未脱落前每天消毒 1-2 次。", "avoid": "酒精刺激不要用。" }
+      ]
+    },
+    {
+      "name": "出行与安全",
+      "icon": "🚗",
+      "priority": "essential",
+      "items": [
+        { "id": "car-seat", "name": "提篮式安全座椅（0-15 月）", "essential": true, "qty": 1, "tip": "出院当天就要用！选 ISOFIX 接口或安全带固定款。", "avoid": "宝宝不要抱着坐车，急刹会飞出去。" },
+        { "id": "stroller", "name": "婴儿推车", "essential": true, "qty": 1, "tip": "新生儿可平躺的高景观款；折叠后能放后备箱。", "avoid": "选过重的推车上下楼累。" },
+        { "id": "baby-carrier", "name": "婴儿背带 / 背巾", "essential": false, "qty": 1, "tip": "新生儿用背巾贴身；3 月后可用腰凳。", "avoid": "选不支撑头颈的便宜款。" },
+        { "id": "diaper-bag-go", "name": "外出妈咪包（升级款）", "essential": false, "qty": 1, "tip": "分隔多、保温层、防水。", "avoid": "" }
+      ]
+    },
+    {
+      "name": "其他实用",
+      "icon": "✨",
+      "priority": "optional",
+      "items": [
+        { "id": "humidifier", "name": "加湿器", "essential": false, "qty": 1, "tip": "冬天暖气房特别需要；湿度 50-60%。", "avoid": "不要直对宝宝吹。" },
+        { "id": "white-noise", "name": "白噪音机", "essential": false, "qty": 1, "tip": "模拟子宫内声音助眠。", "avoid": "音量不要超过 50 分贝。" },
+        { "id": "baby-monitor", "name": "婴儿监视器", "essential": false, "qty": 1, "tip": "分床睡时实用；带视频更安心。", "avoid": "" },
+        { "id": "play-mat", "name": "爬行垫", "essential": false, "qty": 1, "tip": "PE 材质环保款；2cm 厚以上。", "avoid": "" },
+        { "id": "lamp-night", "name": "婴儿夜灯", "essential": false, "qty": 1, "tip": "暖色不刺眼；夜间换尿布用。", "avoid": "" },
+        { "id": "vit-d", "name": "维生素 D 滴剂（400IU/天）", "essential": true, "qty": "1 瓶", "tip": "出生后 2 周开始服用至 2 岁。母乳和配方奶都需补。", "avoid": "" },
+        { "id": "babybook", "name": "成长记录本", "essential": false, "qty": 1, "tip": "记录第一次抬头/翻身/笑等。", "avoid": "" }
+      ]
+    }
+  ]
+}

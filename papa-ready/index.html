@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6B8E7B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="准爸爸助手">
+<meta name="format-detection" content="telephone=no">
+<title>准爸爸助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <div id="topbar"></div>
+
+  <main class="container">
+    <section class="section">
+      <h1 style="margin-bottom:8px;">老婆怎么了？</h1>
+      <form id="search-form" class="searchbox" role="search" autocomplete="off">
+        <span class="ico">🔍</span>
+        <input type="search" id="search-input" placeholder="输入：失眠 / 见红 / 胎动 …" autofocus>
+        <button type="button" class="clear" id="search-clear" aria-label="清空" style="display:none;">✕</button>
+      </form>
+      <div class="muted" style="font-size:13px; margin-top:8px;">支持拼音首字母（如 smbz = 失眠不着）</div>
+    </section>
+
+    <section class="section">
+      <h3>大家都在问</h3>
+      <div id="hf-grid" class="chip-grid"></div>
+    </section>
+
+    <section class="section">
+      <div id="weekly-card" class="collapsible">
+        <div class="collapsible-head">
+          <span>📅 本周提醒</span>
+          <span class="arrow">›</span>
+        </div>
+        <div class="collapsible-body" id="weekly-body">
+          <div class="muted">加载中…</div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="entries">
+        <a href="browse.html" class="entry-card">
+          <span class="ico">📚</span>
+          <span class="label">百科</span>
+        </a>
+        <a href="checklist.html" class="entry-card">
+          <span class="ico">📋</span>
+          <span class="label">清单</span>
+        </a>
+        <a href="emergency.html" class="entry-card">
+          <span class="ico">🚨</span>
+          <span class="label">紧急</span>
+        </a>
+      </div>
+    </section>
+
+    <p class="disclaimer">
+      本应用内容仅供参考，不能替代专业医疗建议。<br>
+      任何身体异常请以产检医生意见为准。<br>
+      紧急情况请立即拨打 120。
+    </p>
+  </main>
+
+  <nav id="tabbar"></nav>
+</div>
+
+<script src="assets/fuse.min.js"></script>
+<script src="assets/app.js"></script>
+<script src="assets/search.js"></script>
+<script>
+// PWA Service Worker
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('service-worker.js').catch(err => {
+      console.warn('SW register failed:', err);
+    });
+  });
+}
+
+(async function () {
+  const { Nav, Store, Util, Guide } = window.PPR;
+
+  // 顶部状态条 + 底部 Tab
+  Nav.renderTopBar(document.getElementById('topbar'));
+  Nav.renderTabBar(document.getElementById('tabbar'), 'index');
+
+  // 引导：首次访问无 lmpDate
+  Guide.checkOnHome();
+
+  // 搜索
+  const $form = document.getElementById('search-form');
+  const $input = document.getElementById('search-input');
+  const $clear = document.getElementById('search-clear');
+  $input.addEventListener('input', () => {
+    $clear.style.display = $input.value ? '' : 'none';
+  });
+  $clear.addEventListener('click', () => {
+    $input.value = ''; $clear.style.display = 'none'; $input.focus();
+  });
+  $form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = $input.value.trim();
+    if (!q) return;
+    location.href = 'search.html?q=' + encodeURIComponent(q);
+  });
+
+  // 加载 synonyms 提供高频问题
+  try {
+    const syn = await Util.loadJSON('../content/synonyms.json');
+    const hf = syn.highFrequencyQuestions || [];
+    const grid = document.getElementById('hf-grid');
+    grid.innerHTML = hf.map(h => `
+      <a class="chip" href="qa.html#${encodeURIComponent(h.id)}">
+        <span>💡</span><span>${h.question}</span>
+      </a>
+    `).join('');
+  } catch (e) {
+    console.warn('load synonyms failed', e);
+    document.getElementById('hf-grid').innerHTML = '<div class="muted">加载失败</div>';
+  }
+
+  // 本周提醒
+  const weekly = document.getElementById('weekly-card');
+  weekly.querySelector('.collapsible-head').addEventListener('click', () => {
+    weekly.classList.toggle('open');
+  });
+  try {
+    const wk = await Util.loadJSON('../content/weekly.json');
+    const user = Store.getUser();
+    let html = '';
+    if (user && user.lmpDate) {
+      const p = window.PPR.Pregnancy.calc(user.lmpDate);
+      const w = (wk.weeks || []).find(x => x.week === p.weeks);
+      if (w) {
+        html = `
+          <div class="card-flat" style="margin:8px 0;">
+            <div><strong>本周宝宝像${w.babySize?.compare || '—'}</strong>
+              <span class="muted" style="font-size:13px;">
+                ${w.babySize?.lengthCm ? '约 ' + w.babySize.lengthCm + 'cm' : ''}
+                ${w.babySize?.weightG ? ' / ' + w.babySize.weightG + 'g' : ''}
+              </span>
+            </div>
+            <p>${w.highlight || ''}</p>
+            ${w.papaActions ? '<div><strong>老公本周三件事</strong><ul>' +
+              w.papaActions.map(a => '<li>' + a + '</li>').join('') + '</ul></div>' : ''}
+            ${w.checkups && w.checkups.length ? '<div class="muted" style="font-size:13px;">本周产检：' + w.checkups.join('、') + '</div>' : ''}
+          </div>
+        `;
+      } else {
+        html = '<div class="muted">本周暂无提醒</div>';
+      }
+    } else {
+      html = '<div class="muted">填写预产期后可查看本周提醒。<a href="settings.html">去设置</a></div>';
+    }
+    document.getElementById('weekly-body').innerHTML = html;
+  } catch (e) {
+    document.getElementById('weekly-body').innerHTML = '<div class="muted">加载失败</div>';
+  }
+})();
+</script>
+</body>
+</html>

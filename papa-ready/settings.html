@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#6B8E7B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="准爸爸助手">
+<title>设置 · 准爸爸助手</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="assets/icons/favicon.svg">
+<link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
+<link rel="stylesheet" href="assets/styles.css">
+</head>
+<body>
+<div class="app-shell">
+  <div id="topbar"></div>
+  <main class="container">
+    <h1 style="margin: 12px 0;">⚙️ 我的</h1>
+
+    <form id="settings-form" class="card">
+      <h3 style="margin-top:0;">孕周计算</h3>
+      <div class="form-row">
+        <label>末次月经第一天 (LMP)</label>
+        <input type="date" id="f-lmp">
+        <div class="hint">用此计算孕周。若不知道，可填预产期反推。</div>
+      </div>
+      <div class="form-row">
+        <label>预产期 (EDD)</label>
+        <input type="date" id="f-due">
+        <div class="hint">填了预产期会自动反推 LMP（减 280 天）。</div>
+      </div>
+      <div class="form-row">
+        <label>是否首胎</label>
+        <select id="f-first">
+          <option value="">--</option>
+          <option value="1">是</option>
+          <option value="0">否</option>
+        </select>
+      </div>
+
+      <h3>联系信息</h3>
+      <div class="form-row">
+        <label>老婆电话</label>
+        <input type="tel" id="f-wife-phone" placeholder="紧急时一键拨打">
+      </div>
+      <div class="form-row">
+        <label>紧急联系人姓名</label>
+        <input type="text" id="f-emerg-name">
+      </div>
+      <div class="form-row">
+        <label>紧急联系人电话</label>
+        <input type="tel" id="f-emerg-phone">
+      </div>
+      <div class="form-row">
+        <label>产检医院</label>
+        <input type="text" id="f-hosp-name">
+      </div>
+      <div class="form-row">
+        <label>医院电话</label>
+        <input type="tel" id="f-hosp-phone">
+      </div>
+
+      <h3>偏好</h3>
+      <div class="form-row">
+        <label>字号</label>
+        <select id="f-fontsize">
+          <option value="normal">标准</option>
+          <option value="large">较大</option>
+          <option value="xlarge">特大</option>
+        </select>
+      </div>
+
+      <button type="submit" class="btn btn-primary btn-block" style="margin-top:16px;">保存</button>
+    </form>
+
+    <div class="card">
+      <h3 style="margin-top:0;">数据管理</h3>
+      <div class="btn-row">
+        <button class="btn" id="btn-export">📤 导出备份</button>
+        <button class="btn" id="btn-import">📥 导入备份</button>
+      </div>
+      <input type="file" id="import-file" accept="application/json" style="display:none;">
+      <button class="btn btn-danger btn-block" id="btn-clear" style="margin-top:8px;">🗑 清空所有数据</button>
+    </div>
+
+    <div class="card-flat">
+      <a href="about.html">关于本应用</a>
+    </div>
+  </main>
+  <nav id="tabbar"></nav>
+</div>
+
+<script src="assets/app.js"></script>
+<script>
+(function () {
+  const { Nav, Store, Pregnancy, Util } = window.PPR;
+  Nav.renderTopBar(document.getElementById('topbar'));
+  Nav.renderTabBar(document.getElementById('tabbar'), 'settings');
+
+  const user = Store.getUser() || {};
+  const prefs = Store.getPrefs();
+
+  // 填充表单
+  document.getElementById('f-lmp').value = user.lmpDate || '';
+  if (user.lmpDate) {
+    const due = new Date(new Date(user.lmpDate).getTime() + 280 * 86400000);
+    document.getElementById('f-due').value = Pregnancy.formatDate(due);
+  }
+  document.getElementById('f-first').value = user.isFirst === true ? '1' : (user.isFirst === false ? '0' : '');
+  document.getElementById('f-wife-phone').value = user.wifePhone || '';
+  document.getElementById('f-emerg-name').value = user.emergencyContact?.name || '';
+  document.getElementById('f-emerg-phone').value = user.emergencyContact?.phone || '';
+  document.getElementById('f-hosp-name').value = user.hospitalName || '';
+  document.getElementById('f-hosp-phone').value = user.hospitalPhone || '';
+  document.getElementById('f-fontsize').value = prefs.fontSize || 'normal';
+
+  // 双向：填预产期 → 反推 LMP
+  document.getElementById('f-due').addEventListener('change', e => {
+    const d = e.target.value;
+    if (d) {
+      const lmp = Pregnancy.lmpFromDue(d);
+      if (lmp) document.getElementById('f-lmp').value = lmp;
+    }
+  });
+  // LMP → 推预产期
+  document.getElementById('f-lmp').addEventListener('change', e => {
+    const v = e.target.value;
+    if (v) {
+      const due = new Date(new Date(v).getTime() + 280 * 86400000);
+      document.getElementById('f-due').value = Pregnancy.formatDate(due);
+    }
+  });
+
+  // 保存
+  document.getElementById('settings-form').addEventListener('submit', e => {
+    e.preventDefault();
+    const lmp = document.getElementById('f-lmp').value;
+    const isFirstStr = document.getElementById('f-first').value;
+    const newUser = {
+      lmpDate: lmp || null,
+      isFirst: isFirstStr === '1' ? true : isFirstStr === '0' ? false : null,
+      wifePhone: document.getElementById('f-wife-phone').value.trim(),
+      emergencyContact: {
+        name: document.getElementById('f-emerg-name').value.trim(),
+        phone: document.getElementById('f-emerg-phone').value.trim()
+      },
+      hospitalName: document.getElementById('f-hosp-name').value.trim(),
+      hospitalPhone: document.getElementById('f-hosp-phone').value.trim()
+    };
+    Store.setUser(newUser);
+
+    const fs = document.getElementById('f-fontsize').value;
+    Store.setPrefs(Object.assign({}, prefs, { fontSize: fs }));
+    Util.applyFontSize();
+
+    // 首次填好后回首页
+    if (Util.getQueryParam('firstrun') === '1' && lmp) {
+      location.href = 'index.html';
+    } else {
+      alert('已保存');
+      location.reload();
+    }
+  });
+
+  // 导出
+  document.getElementById('btn-export').addEventListener('click', () => {
+    const dump = Store.exportAll();
+    Util.download('papa-ready-backup-' + Pregnancy.formatDate(new Date()) + '.json',
+      JSON.stringify(dump, null, 2), 'application/json');
+  });
+
+  // 导入
+  const $fi = document.getElementById('import-file');
+  document.getElementById('btn-import').addEventListener('click', () => $fi.click());
+  $fi.addEventListener('change', () => {
+    const f = $fi.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const data = JSON.parse(r.result);
+        if (Store.importAll(data)) {
+          alert('导入成功');
+          location.reload();
+        } else {
+          alert('文件格式不正确');
+        }
+      } catch (e) { alert('导入失败：' + e.message); }
+    };
+    r.readAsText(f);
+  });
+
+  // 清空
+  document.getElementById('btn-clear').addEventListener('click', () => {
+    if (confirm('确定要清空所有本地数据吗？此操作不可恢复。')) {
+      Store.clearAll();
+      alert('已清空');
+      location.href = 'index.html';
+    }
+  });
+})();
+</script>
+</body>
+</html>

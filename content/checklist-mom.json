@@ -1,0 +1,458 @@
+{
+  "version": "0.1-sample",
+  "type": "hospital-mom",
+  "title": "待产包·妈妈",
+  "generatedAt": "2026-04-30",
+  "note": "样本清单 50 项，可直接入库，品牌仅作类别参考，无带货倾向。建议孕 30 周开始备齐，36 周打包好放玄关。",
+  "groups": [
+    {
+      "name": "证件 / 钱物",
+      "icon": "🆔",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "id-card",
+          "name": "夫妻双方身份证",
+          "essential": true,
+          "qty": "各 1 张原件",
+          "tip": "原件 + 复印件各一份；办住院、新生儿出生证用",
+          "avoid": "复印件不能代替原件"
+        },
+        {
+          "id": "marriage-cert",
+          "name": "结婚证",
+          "essential": true,
+          "qty": 1,
+          "tip": "办出生医学证明时部分医院要求",
+          "avoid": ""
+        },
+        {
+          "id": "maternity-card",
+          "name": "母子健康手册 / 产检卡",
+          "essential": true,
+          "qty": 1,
+          "tip": "所有产检记录都在上面，医生需要看",
+          "avoid": ""
+        },
+        {
+          "id": "insurance-card",
+          "name": "医保卡 / 生育险卡",
+          "essential": true,
+          "qty": 1,
+          "tip": "用本人卡，提前确认开通生育保险",
+          "avoid": ""
+        },
+        {
+          "id": "cash-card",
+          "name": "现金 + 银行卡",
+          "essential": true,
+          "qty": "现金 ≥ 2000，卡 1-2 张",
+          "tip": "停车、押金、外卖备用；公立医院押金通常 5000-10000",
+          "avoid": ""
+        },
+        {
+          "id": "phone-charger",
+          "name": "手机 + 充电器 + 充电宝",
+          "essential": true,
+          "qty": "充电线选长款 2m+",
+          "tip": "病房床位离插座远，长线必备",
+          "avoid": ""
+        }
+      ]
+    },
+    {
+      "name": "洗护用品",
+      "icon": "🧴",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "toothbrush",
+          "name": "孕产妇软毛牙刷",
+          "essential": true,
+          "qty": 1,
+          "tip": "软毛减少牙龈出血",
+          "avoid": "硬毛"
+        },
+        {
+          "id": "toothpaste",
+          "name": "温和牙膏",
+          "essential": true,
+          "qty": 1,
+          "tip": "无强薄荷刺激更好",
+          "avoid": ""
+        },
+        {
+          "id": "face-wash",
+          "name": "洗面奶 + 毛巾",
+          "essential": true,
+          "qty": "毛巾 2 条",
+          "tip": "毛巾分洗脸 / 擦下身两条，颜色分开",
+          "avoid": ""
+        },
+        {
+          "id": "shampoo-cap",
+          "name": "免洗洗头帽 / 干洗喷雾",
+          "essential": true,
+          "qty": "2-3 个",
+          "tip": "顺产 1 周内、剖宫产 2 周内不便洗头时用",
+          "avoid": ""
+        },
+        {
+          "id": "shower-cap",
+          "name": "浴帽 + 浴巾",
+          "essential": false,
+          "qty": "各 1",
+          "tip": "出院前洗澡用",
+          "avoid": ""
+        },
+        {
+          "id": "wash-basin",
+          "name": "洗漱盆 2 个",
+          "essential": true,
+          "qty": 2,
+          "tip": "一个洗脸一个洗下身，颜色或贴标签区分",
+          "avoid": "公共洗漱区"
+        },
+        {
+          "id": "wet-tissue",
+          "name": "湿厕纸 + 卷纸",
+          "essential": true,
+          "qty": "湿厕纸 2 包，卷纸 4 卷",
+          "tip": "产后排便用湿厕纸更舒适",
+          "avoid": "酒精湿巾"
+        },
+        {
+          "id": "lip-balm",
+          "name": "润唇膏",
+          "essential": false,
+          "qty": 1,
+          "tip": "产程中嘴唇干裂",
+          "avoid": ""
+        },
+        {
+          "id": "hair-tie",
+          "name": "发圈 / 发夹",
+          "essential": false,
+          "qty": "几个",
+          "tip": "长头发产时一定扎起",
+          "avoid": ""
+        },
+        {
+          "id": "slipper",
+          "name": "防滑拖鞋 2 双",
+          "essential": true,
+          "qty": 2,
+          "tip": "一双病房一双洗澡，月子期间也接着穿",
+          "avoid": "高跟、塑料硬底"
+        },
+        {
+          "id": "socks",
+          "name": "月子棉袜",
+          "essential": true,
+          "qty": "5 双",
+          "tip": "产后脚不能凉，全棉中筒",
+          "avoid": ""
+        }
+      ]
+    },
+    {
+      "name": "衣物",
+      "icon": "👚",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "delivery-gown",
+          "name": "病号服 / 哺乳睡衣 2 套",
+          "essential": true,
+          "qty": 2,
+          "tip": "前开扣方便哺乳和检查；多数医院免费提供 1 套，自带备用",
+          "avoid": "套头款"
+        },
+        {
+          "id": "discharge-clothes",
+          "name": "出院衣 1 套",
+          "essential": true,
+          "qty": 1,
+          "tip": "宽松、易穿脱、保暖",
+          "avoid": "紧身裤、连体衣"
+        },
+        {
+          "id": "nursing-bra",
+          "name": "哺乳内衣 2-3 件",
+          "essential": true,
+          "qty": "2-3",
+          "tip": "前开扣或下侧开口，比胸围大 1-2 个尺码",
+          "avoid": "钢圈款"
+        },
+        {
+          "id": "disposable-underwear",
+          "name": "一次性内裤",
+          "essential": true,
+          "qty": "10-15 条",
+          "tip": "产后恶露多，用完即扔",
+          "avoid": "纯棉普通内裤（不便清洗）"
+        },
+        {
+          "id": "abdominal-belt",
+          "name": "产后收腹带 / 束腹带",
+          "essential": false,
+          "qty": 1,
+          "tip": "剖宫产推荐用，按医嘱 24h 后开始；顺产可不用",
+          "avoid": "孕期托腹带（不一样）"
+        },
+        {
+          "id": "shawl",
+          "name": "薄披肩 / 哺乳巾",
+          "essential": false,
+          "qty": 1,
+          "tip": "出院或公共场合哺乳遮挡",
+          "avoid": ""
+        }
+      ]
+    },
+    {
+      "name": "哺乳用品",
+      "icon": "🍼",
+      "priority": "important",
+      "items": [
+        {
+          "id": "breast-pad",
+          "name": "防溢乳垫",
+          "essential": true,
+          "qty": "30+ 片",
+          "tip": "产后下奶后会溢奶，每天换 4-6 片",
+          "avoid": ""
+        },
+        {
+          "id": "nipple-cream",
+          "name": "乳头修复霜（羊脂膏）",
+          "essential": true,
+          "qty": 1,
+          "tip": "Lansinoh、Medela 等；宝宝吃奶前不用擦掉",
+          "avoid": "其他护肤品"
+        },
+        {
+          "id": "breast-pump",
+          "name": "吸奶器（手动 + 电动）",
+          "essential": false,
+          "qty": "电动 1 + 手动 1",
+          "tip": "电动 Medela / Spectra / 贝瑞克；手动备用",
+          "avoid": "便宜杂牌（吸力不稳）"
+        },
+        {
+          "id": "milk-storage",
+          "name": "储奶袋 / 储奶瓶",
+          "essential": false,
+          "qty": "20+ 袋",
+          "tip": "袋装空间小，瓶装方便加热",
+          "avoid": ""
+        },
+        {
+          "id": "formula-trial",
+          "name": "配方奶（小罐试用装）",
+          "essential": false,
+          "qty": "1 罐",
+          "tip": "如果母乳暂时不够应急；优选千克级品牌的最小包装",
+          "avoid": "未消毒散装奶"
+        },
+        {
+          "id": "feeding-pillow",
+          "name": "哺乳枕",
+          "essential": false,
+          "qty": 1,
+          "tip": "C 形抱枕也能用",
+          "avoid": ""
+        }
+      ]
+    },
+    {
+      "name": "产后用品",
+      "icon": "🩹",
+      "priority": "essential",
+      "items": [
+        {
+          "id": "maternity-pad",
+          "name": "产妇专用卫生巾",
+          "essential": true,
+          "qty": "L 号 2 包 + M 号 2 包 + 普通夜用 1 包",
+          "tip": "L 号产后 1-3 天，M 号产后 4-7 天，普通夜用 2-6 周；恶露持续 4-6 周",
+          "avoid": "日常护垫（吸不住）"
+        },
+        {
+          "id": "perineal-spray",
+          "name": "会阴冲洗器 / 喷瓶",
+          "essential": true,
+          "qty": 1,
+          "tip": "顺产侧切后排尿排便后冲洗会阴",
+          "avoid": ""
+        },
+        {
+          "id": "hot-pack",
+          "name": "暖宝宝 / 热水袋",
+          "essential": false,
+          "qty": "暖宝宝 5 片",
+          "tip": "产后腹痛、腰酸用",
+          "avoid": "电热水袋"
+        },
+        {
+          "id": "stool-softener",
+          "name": "通便食品（火龙果、西梅汁）",
+          "essential": true,
+          "qty": "适量",
+          "tip": "产后第一次排便比较艰难，提前预防便秘",
+          "avoid": "刺激性泻药"
+        },
+        {
+          "id": "hemorrhoid-cream",
+          "name": "孕产期可用痔疮膏",
+          "essential": false,
+          "qty": 1,
+          "tip": "产后痔疮高发；外用马应龙等，孕产期使用先咨询医生",
+          "avoid": "含麝香的"
+        },
+        {
+          "id": "anti-slip-mat",
+          "name": "防滑垫",
+          "essential": false,
+          "qty": "1-2",
+          "tip": "病房卫生间使用",
+          "avoid": ""
+        },
+        {
+          "id": "pillow",
+          "name": "自带小枕头 / 颈枕",
+          "essential": false,
+          "qty": "1-2",
+          "tip": "病房枕头不一定合适",
+          "avoid": ""
+        },
+        {
+          "id": "post-blanket",
+          "name": "薄毯子 / 月子被",
+          "essential": false,
+          "qty": 1,
+          "tip": "病房空调强，盖肚子",
+          "avoid": ""
+        },
+        {
+          "id": "thermometer",
+          "name": "电子体温计",
+          "essential": true,
+          "qty": 1,
+          "tip": "监测产后发热（产褥感染）",
+          "avoid": "水银（易碎）"
+        },
+        {
+          "id": "bp-monitor",
+          "name": "血压计（家有则带）",
+          "essential": false,
+          "qty": 1,
+          "tip": "高血压史 / 孕期高血压必带",
+          "avoid": ""
+        }
+      ]
+    },
+    {
+      "name": "进食 / 补给",
+      "icon": "🥣",
+      "priority": "important",
+      "items": [
+        {
+          "id": "energy-food",
+          "name": "巧克力 / 红牛 / 能量棒",
+          "essential": true,
+          "qty": "巧克力 1 板 + 能量棒 4 条",
+          "tip": "产程中补充体力，红牛是顺产产程中常用",
+          "avoid": ""
+        },
+        {
+          "id": "warm-water-bottle",
+          "name": "保温杯 1L",
+          "essential": true,
+          "qty": 1,
+          "tip": "产后多喝温水促下奶 + 排恶露",
+          "avoid": "冷饮"
+        },
+        {
+          "id": "straw",
+          "name": "可弯曲吸管",
+          "essential": true,
+          "qty": "10 根",
+          "tip": "产后躺着不便起身，吸管喝水方便",
+          "avoid": ""
+        },
+        {
+          "id": "small-bowl-spoon",
+          "name": "饭盒 / 碗筷 / 勺子",
+          "essential": true,
+          "qty": "1 套",
+          "tip": "病房送餐 / 家属送饭都用得上",
+          "avoid": ""
+        },
+        {
+          "id": "snacks",
+          "name": "易消化零食（小米粥粉、藕粉、苏打饼）",
+          "essential": false,
+          "qty": "适量",
+          "tip": "夜里饿了垫一下",
+          "avoid": "油腻、辛辣"
+        },
+        {
+          "id": "lactation-tea",
+          "name": "下奶茶 / 通草汤料（非必需）",
+          "essential": false,
+          "qty": "适量",
+          "tip": "心理作用为主，下奶最有效是「多吸 + 多喝水 + 休息」",
+          "avoid": "迷信偏方"
+        }
+      ]
+    },
+    {
+      "name": "其他实用",
+      "icon": "📦",
+      "priority": "optional",
+      "items": [
+        {
+          "id": "earplugs-eye-mask",
+          "name": "耳塞 + 眼罩",
+          "essential": false,
+          "qty": "各 1",
+          "tip": "病房嘈杂、灯光，妈妈休息用",
+          "avoid": ""
+        },
+        {
+          "id": "kindle-book",
+          "name": "Kindle / 一本书",
+          "essential": false,
+          "qty": 1,
+          "tip": "产程慢的时候打发时间",
+          "avoid": ""
+        },
+        {
+          "id": "garbage-bag",
+          "name": "垃圾袋 + 密封袋",
+          "essential": false,
+          "qty": "10+",
+          "tip": "脏衣物、用过的卫生巾分类",
+          "avoid": ""
+        },
+        {
+          "id": "tissue-paper",
+          "name": "抽纸 + 厨房纸",
+          "essential": true,
+          "qty": "抽纸 4 包",
+          "tip": "用量超出预期",
+          "avoid": ""
+        },
+        {
+          "id": "gift-doctor",
+          "name": "（可选）小食物送护士站",
+          "essential": false,
+          "qty": "1 盒",
+          "tip": "感谢护士关照，水果或糖果即可，不要红包",
+          "avoid": "金钱"
+        }
+      ]
+    }
+  ]
+}
