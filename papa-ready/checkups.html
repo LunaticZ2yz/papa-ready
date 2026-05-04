@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="准爸爸助手">
 <meta name="format-detection" content="telephone=no">
-<title>产检日历 · 准爸爸助手</title>
+<title>产检行动 · 准爸爸助手</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="assets/icons/favicon.svg">
 <link rel="apple-touch-icon" href="assets/icons/icon-192.svg">
@@ -18,13 +18,18 @@
 <div class="app-shell">
   <div id="topbar"></div>
   <main class="container">
-    <h1 style="margin: 12px 0;">🩺 产检日历</h1>
-    <p class="muted" style="font-size:13px;">中国版 12 次基本产检。具体次数依医院安排为准。</p>
+    <section class="section checkup-hero">
+      <div>
+        <h1>产检行动</h1>
+        <p class="muted">按孕周告诉准爸爸：现在做什么、接下来约什么、当天怎么陪。</p>
+      </div>
+      <a href="settings.html" class="btn btn-ghost checkup-settings">⚙️ 孕周设置</a>
+    </section>
 
     <div id="content"><div class="loading">加载中…</div></div>
 
     <p class="disclaimer">
-      产检流程依医院与医生安排为准。出现异常请优先咨询产检医生。
+      产检流程依医院与医生安排为准。本页只做检查提醒、预约准备和陪诊行动指南，不能替代医生建议。
     </p>
   </main>
   <nav id="tabbar"></nav>
@@ -38,10 +43,22 @@
   Nav.renderTabBar(document.getElementById('tabbar'), 'browse');
 
   const user = Store.getUser();
-  const p = user && user.lmpDate ? Pregnancy.calc(user.lmpDate) : null;
-  const checkupState = Store.get('ppr.checkups', {});
+  const pregnancy = user && user.lmpDate ? Pregnancy.calc(user.lmpDate) : null;
+  const state = Store.get(Store.keys.checkups, {});
+  const $content = document.getElementById('content');
 
-  function saveState() { Store.set('ppr.checkups', checkupState); }
+  function saveState() { Store.set(Store.keys.checkups, state); }
+
+  function normalizeState(id) {
+    const current = state[id] || {};
+    state[id] = {
+      booked: !!current.booked,
+      done: !!current.done,
+      bookedAt: current.bookedAt || null,
+      markedAt: current.markedAt || null
+    };
+    return state[id];
+  }
 
   function dateFromWeeks(weeks) {
     if (!user || !user.lmpDate) return null;
@@ -50,62 +67,266 @@
     return Pregnancy.formatDate(target);
   }
 
-  try {
-    const data = await Util.loadJSON('../content/checkups.json');
-    const list = data.schedule || [];
-    const $c = document.getElementById('content');
+  function weekMeta(c) {
+    const [a, b] = c.weekRange || [0, 0];
+    const dateA = dateFromWeeks(a);
+    const dateB = dateFromWeeks(b);
+    let text = `${a}-${b} 周`;
+    if (dateA) text += ` · ${dateA}${dateB && dateB !== dateA ? ' 至 ' + dateB : ''}`;
+    return text;
+  }
+
+  function priorityText(priority) {
+    return { urgent: '必须卡窗口', important: '重点安排', normal: '常规产检' }[priority] || '常规产检';
+  }
+
+  function statusBadges(c) {
+    const s = normalizeState(c.id);
+    const [a, b] = c.weekRange || [0, 0];
+    const badges = [`<span class="checkup-badge ${c.priority || 'normal'}">${priorityText(c.priority)}</span>`];
+    if (pregnancy && pregnancy.weeks >= a && pregnancy.weeks <= b) badges.push('<span class="checkup-badge current">当前</span>');
+    if (pregnancy && pregnancy.weeks > b) badges.push('<span class="checkup-badge past">已过</span>');
+    if (s.booked) badges.push('<span class="checkup-badge booked">已预约</span>');
+    if (s.done) badges.push('<span class="checkup-badge done">已完成</span>');
+    return badges.join('');
+  }
+
+  function li(list) {
+    if (!list || !list.length) return '';
+    return '<ul>' + list.map(x => '<li>' + Util.escapeHtml(x) + '</li>').join('') + '</ul>';
+  }
+
+  function pillList(list) {
+    if (!list || !list.length) return '<span class="muted">按医院安排</span>';
+    return list.map(x => '<span class="checkup-pill">' + Util.escapeHtml(x) + '</span>').join('');
+  }
+
+  function qaLinks(c, qaMap) {
+    const ids = c.relatedQA || [];
+    if (!ids.length) return '';
+    return `
+      <div class="checkup-related">
+        ${ids.map(id => {
+          const title = qaMap[id] || id;
+          return `<a href="qa.html#${encodeURIComponent(id)}">→ ${Util.escapeHtml(title)}</a>`;
+        }).join('')}
+      </div>
+    `;
+  }
+
+  function actionButtons(c) {
+    const s = normalizeState(c.id);
+    return `
+      <div class="checkup-actions-row">
+        <button class="btn btn-ghost" data-action="booked" data-id="${Util.escapeHtml(c.id)}">${s.booked ? '✓ 已预约' : '☐ 标记已预约'}</button>
+        <button class="btn btn-ghost" data-action="done" data-id="${Util.escapeHtml(c.id)}">${s.done ? '✓ 已完成' : '☐ 标记完成'}</button>
+      </div>
+    `;
+  }
+
+  function renderMini(c) {
+    const appointment = c.appointment || {};
+    return `
+      <div class="checkup-mini card" data-id="${Util.escapeHtml(c.id)}">
+        <div class="checkup-card-head">
+          <div>
+            <div class="checkup-title">${Util.escapeHtml(c.name)}</div>
+            <div class="checkup-meta">${Util.escapeHtml(weekMeta(c))}</div>
+          </div>
+          <div class="checkup-status">${statusBadges(c)}</div>
+        </div>
+        <div class="checkup-line"><strong>预约：</strong>${Util.escapeHtml(appointment.leadTime || '按医院安排')}</div>
+        <div class="checkup-line"><strong>渠道：</strong>${pillList(appointment.channels)}</div>
+        ${actionButtons(c)}
+      </div>
+    `;
+  }
+
+  function renderCard(c, qaMap, mode) {
+    const appointment = c.appointment || {};
+    const day = c.dayOfExam || {};
+    const tasks = c.papaTasks || {};
+    const isCurrent = mode === 'current';
+    return `
+      <article class="checkup-card card ${isCurrent ? 'is-current' : ''}" data-id="${Util.escapeHtml(c.id)}">
+        <div class="checkup-card-head">
+          <div>
+            <div class="checkup-kicker">${Util.escapeHtml(c.stageLabel || '')} · ${Util.escapeHtml(weekMeta(c))}</div>
+            <h2>${Util.escapeHtml(c.name)}</h2>
+          </div>
+          <div class="checkup-status">${statusBadges(c)}</div>
+        </div>
+
+        <div class="checkup-section">
+          <h3>现在该做</h3>
+          <div class="checkup-items">${(c.items || []).map(i => '<span>' + Util.escapeHtml(i) + '</span>').join('')}</div>
+        </div>
+
+        <div class="checkup-grid">
+          <div class="checkup-panel">
+            <h3>该预约</h3>
+            <p><strong>提前：</strong>${Util.escapeHtml(appointment.leadTime || '按医院安排')}</p>
+            <p><strong>渠道：</strong>${pillList(appointment.channels)}</p>
+            <p>${Util.escapeHtml(appointment.bookingTips || '')}</p>
+          </div>
+          <div class="checkup-panel">
+            <h3>该准备</h3>
+            <p><strong>空腹：</strong>${Util.escapeHtml(day.fasting || '按医院安排')}</p>
+            <p><strong>憋尿：</strong>${Util.escapeHtml(day.urine || '按医院安排')}</p>
+            <p><strong>耗时：</strong>${Util.escapeHtml(day.duration || '按医院安排')}</p>
+          </div>
+        </div>
+
+        <div class="checkup-section">
+          <h3>准爸爸任务</h3>
+          <div class="checkup-task-grid">
+            <div><strong>检查前</strong>${li(tasks.before)}</div>
+            <div><strong>当天</strong>${li(tasks.during)}</div>
+            <div><strong>检查后</strong>${li(tasks.after)}</div>
+          </div>
+        </div>
+
+        <details class="checkup-details">
+          <summary>材料、踩坑和相关问题</summary>
+          <div class="checkup-grid">
+            <div class="checkup-panel">
+              <h3>要带材料</h3>
+              ${li(day.documents)}
+            </div>
+            <div class="checkup-panel">
+              <h3>常见踩坑</h3>
+              ${li(c.pitfalls)}
+            </div>
+          </div>
+          ${day.companionTips ? `<div class="checkup-note"><strong>陪诊提醒：</strong>${Util.escapeHtml(day.companionTips)}</div>` : ''}
+          ${qaLinks(c, qaMap)}
+        </details>
+
+        ${actionButtons(c)}
+      </article>
+    `;
+  }
+
+  function currentCheckup(list) {
+    if (!pregnancy) return null;
+    return list.find(c => pregnancy.weeks >= c.weekRange[0] && pregnancy.weeks <= c.weekRange[1]) ||
+      list.find(c => pregnancy.weeks < c.weekRange[0]) ||
+      list[list.length - 1];
+  }
+
+  function upcomingCheckups(list, current) {
+    if (!pregnancy) return [];
+    const now = pregnancy.weeks;
+    return list
+      .filter(c => c.id !== (current && current.id))
+      .filter(c => {
+        const s = normalizeState(c.id);
+        if (s.done) return false;
+        return c.weekRange[1] >= now && c.weekRange[0] <= now + 8;
+      })
+      .slice(0, 3);
+  }
+
+  function renderNoPregnancy(list, qaMap) {
+    const groups = groupByStage(list);
+    return `
+      <section class="checkup-empty card">
+        <h2>先设置孕周，模块会自动变聪明</h2>
+        <p class="muted">填写末次月经或预产期后，这里会自动突出当前该做的检查、未来 4-8 周要预约的项目，以及准爸爸任务。</p>
+        <a class="btn btn-primary" href="settings.html">去设置孕周</a>
+      </section>
+      ${renderTimeline(groups, qaMap)}
+    `;
+  }
+
+  function groupByStage(list) {
+    return list.reduce((acc, c) => {
+      const key = c.stageLabel || '其他';
+      (acc[key] = acc[key] || []).push(c);
+      return acc;
+    }, {});
+  }
+
+  function renderTimeline(groups, qaMap) {
+    return `
+      <section class="section">
+        <h2 class="checkup-section-title">完整检查时间线</h2>
+        ${Object.entries(groups).map(([stage, arr], idx) => `
+          <details class="checkup-stage" ${idx < 2 ? 'open' : ''}>
+            <summary>${Util.escapeHtml(stage)}（${arr.length} 项）</summary>
+            ${arr.map(c => renderCard(c, qaMap, 'timeline')).join('')}
+          </details>
+        `).join('')}
+      </section>
+    `;
+  }
+
+  function bindToggles() {
+    $content.addEventListener('click', e => {
+      const btn = e.target.closest('[data-action]');
+      if (!btn) return;
+      const id = btn.dataset.id;
+      const action = btn.dataset.action;
+      const cur = normalizeState(id);
+      if (action === 'booked') {
+        cur.booked = !cur.booked;
+        cur.bookedAt = cur.booked ? Date.now() : null;
+      }
+      if (action === 'done') {
+        cur.done = !cur.done;
+        cur.markedAt = cur.done ? Date.now() : null;
+      }
+      saveState();
+      render();
+    });
+  }
+
+  async function loadData() {
+    const [checkups, qa] = await Promise.all([
+      Util.loadJSON('../content/checkups.json'),
+      Util.loadJSON('../content/qa.json')
+    ]);
+    const qaMap = {};
+    (qa.items || []).forEach(item => { qaMap[item.id] = item.question; });
+    return { list: checkups.schedule || [], qaMap };
+  }
+
+  let cached;
+  async function render() {
+    cached = cached || await loadData();
+    const list = cached.list;
+    const qaMap = cached.qaMap;
     if (!list.length) {
-      $c.innerHTML = '<div class="empty-state muted">数据待补充</div>';
+      $content.innerHTML = '<div class="empty-state muted">数据待补充</div>';
       return;
     }
-    let html = '';
-    list.forEach(c => {
-      const [a, b] = c.weekRange || [0, 0];
-      const dateA = dateFromWeeks(a);
-      const dateB = dateFromWeeks(b);
-      const isCurrent = p && p.weeks >= a && p.weeks <= b;
-      const isPast = p && p.weeks > b;
-      const checked = !!(checkupState[c.id] && checkupState[c.id].done);
-      html += `
-        <div class="card" style="${isCurrent ? 'border-left:4px solid var(--accent);' : ''}" data-id="${Util.escapeHtml(c.id)}">
-          <div class="flex">
-            <div>
-              <div style="font-weight:600;">${Util.escapeHtml(c.name)}</div>
-              <div class="muted" style="font-size:13px;">
-                ${a}-${b} 周 ${dateA ? ' · ~' + dateA + (dateB && dateB !== dateA ? ' 至 ' + dateB : '') : ''}
-                ${isCurrent ? ' · <span style="color:var(--accent); font-weight:600;">当前</span>' : ''}
-                ${isPast ? ' · <span class="muted">已过</span>' : ''}
-              </div>
-            </div>
-            <div class="spacer"></div>
-            <button class="btn btn-ghost" data-toggle="check" style="min-width:44px;">${checked ? '✓ 完成' : '☐ 标记完成'}</button>
-          </div>
-          ${c.items && c.items.length ? '<div style="margin-top:8px;"><strong>检查项：</strong>' +
-            c.items.map(i => Util.escapeHtml(i)).join('、') + '</div>' : ''}
-          ${c.preparation ? '<div style="margin-top:6px;"><strong>准备：</strong>' + Util.escapeHtml(c.preparation) + '</div>' : ''}
-          ${c.papaTips ? '<div style="margin-top:6px; padding:8px; background: var(--accent-soft); border-radius: 8px;"><strong>👨 老公做：</strong>' + Util.escapeHtml(c.papaTips) + '</div>' : ''}
-          ${c.relatedQA && c.relatedQA.length ? '<div style="margin-top:8px;">' +
-            c.relatedQA.map(q => `<a href="qa.html#${encodeURIComponent(q)}" class="btn btn-ghost" style="font-size:13px; padding:6px 12px; margin: 2px;">→ ${Util.escapeHtml(q)}</a>`).join('') + '</div>' : ''}
-        </div>
-      `;
-    });
-    $c.innerHTML = html;
-    $c.addEventListener('click', e => {
-      const btn = e.target.closest('[data-toggle="check"]');
-      if (btn) {
-        const card = btn.closest('[data-id]');
-        const id = card.dataset.id;
-        const cur = checkupState[id] || {};
-        cur.done = !cur.done;
-        cur.markedAt = Date.now();
-        checkupState[id] = cur;
-        saveState();
-        btn.textContent = cur.done ? '✓ 完成' : '☐ 标记完成';
-      }
-    });
+    if (!pregnancy) {
+      $content.innerHTML = renderNoPregnancy(list, qaMap);
+      return;
+    }
+    const current = currentCheckup(list);
+    const upcoming = upcomingCheckups(list, current);
+    const groups = groupByStage(list);
+    $content.innerHTML = `
+      <section class="section">
+        <div class="checkup-now-label">老婆现在 ${pregnancy.weeks} 周 +${pregnancy.days} 天</div>
+        ${renderCard(current, qaMap, 'current')}
+      </section>
+
+      <section class="section">
+        <h2 class="checkup-section-title">未来 4-8 周要盯的预约</h2>
+        ${upcoming.length ? upcoming.map(renderMini).join('') : '<div class="empty-state muted">最近没有新的预约窗口，继续按医生安排产检。</div>'}
+      </section>
+
+      ${renderTimeline(groups, qaMap)}
+    `;
+  }
+
+  try {
+    bindToggles();
+    await render();
   } catch (e) {
-    document.getElementById('content').innerHTML =
-      '<div class="empty-state muted">加载失败：' + Util.escapeHtml(e.message) + '</div>';
+    $content.innerHTML = '<div class="empty-state muted">加载失败：' + Util.escapeHtml(e.message) + '</div>';
   }
 })();
 </script>
